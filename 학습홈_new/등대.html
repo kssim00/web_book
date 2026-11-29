@@ -47,8 +47,8 @@ body.edit .chips{min-height:44px}
 body.edit .gt{display:inline-flex}
 .gt button{font-size:12px;font-weight:700;color:#9fb0c7}
 .gt button:hover{color:#ffd88a}
-#grpBtn{display:none}
-body.edit #grpBtn{display:inline}
+#grpBtn,#baseBtn{display:none}
+body.edit #grpBtn,body.edit #baseBtn{display:inline}
 .chip.off{opacity:.4}
 .txt{font-size:14px;color:#9fb0c7}
 .txt:hover{color:#ffd88a}
@@ -104,7 +104,7 @@ summary em{font-style:normal;font-size:13px;font-weight:600;color:#7f90a8;margin
 
   <section class="pane on" id="links">
     <div id="linkGroups"></div>
-    <div class="row"><button class="txt" id="addBtn">+ 링크 추가</button><button class="txt" id="editBtn">정리</button><button class="txt" id="grpBtn">+ 분류 추가</button><button class="txt" id="expBtn">내보내기</button><button class="txt" id="impBtn">불러오기</button><input type="file" id="impFile" accept=".json,application/json" hidden></div>
+    <div class="row"><button class="txt" id="addBtn">+ 링크 추가</button><button class="txt" id="editBtn">정리</button><button class="txt" id="grpBtn">+ 분류 추가</button><button class="txt" id="baseBtn">기본 링크 되살리기</button><button class="txt" id="expBtn">내보내기</button><button class="txt" id="impBtn">불러오기</button><input type="file" id="impFile" accept=".json,application/json" hidden></div>
     <div class="add" id="addBox">
       <input id="aName" placeholder="이름" size="12">
       <input id="aUrl" placeholder="주소 (https://…)" size="30">
@@ -173,15 +173,24 @@ const BASE = {}; LINKS.forEach(G => G.items.forEach(it => BASE[it[1]] = it));
 let L = null; try { L = JSON.parse(localStorage.getItem(LK)); } catch (e) {}
 if (!L || !Array.isArray(L.groups)) L = null;
 const saveL = () => { try { localStorage.setItem(LK, JSON.stringify(L)); } catch (e) {} };
-function syncBase() {
+function syncBase(restore) {
   let old = null;
   if (!L) { L = {v: 2, groups: [], seen: []}; try { old = JSON.parse(localStorage.getItem(MK)) || []; } catch (e) { old = []; } }
   if (!Array.isArray(L.seen)) L.seen = [];
+  /* 기본 목록(teacher_data.js)을 못 읽은 때: 아무것도 지우거나 저장하지 않는다(예전엔 이때 기본 링크가 모두 지워진 채 저장됐음). */
+  if (!LINKS.length) { setTimeout(() => toast('기본 링크 목록을 못 읽었어요. 새로고침해 주세요'), 300); return; }
+  /* 기본 링크가 하나도 없으면 위 문제로 사라진 것 → 다시 넣는다. restore 면 빠진 기본 링크를 모두 다시 넣는다. */
+  const has = {}; L.groups.forEach(G => G.items.forEach(x => { if (x.b) has[x.u] = 1; }));
+  if (restore || !Object.keys(has).length) { restore = true; L.seen = L.seen.filter(u => !BASE[u] || has[u]); }
   L.groups.forEach(G => { G.items = G.items.filter(x => !x.b || BASE[x.u]); G.items.forEach(x => { if (x.b) { x.n = BASE[x.u][0]; if (BASE[x.u][2] === 'local') x.l = 1; else delete x.l; if (BASE[x.u][2] === 'open') x.o = 1; else delete x.o; } }); });
+  const pos = {};
   LINKS.forEach(B => B.items.forEach(it => {
     if (L.seen.indexOf(it[1]) >= 0) return;
     let G = L.groups.find(g => g.id === B.g); if (!G) { G = {id: B.g, g: B.g, items: []}; L.groups.push(G); }
-    const o = {n: it[0], u: it[1], b: 1}; if (it[2] === 'local') o.l = 1; if (it[2] === 'open') o.o = 1; G.items.push(o); L.seen.push(it[1]);
+    const k = G.items.findIndex(x => !x.b && x.u === it[1]); if (k >= 0) G.items.splice(k, 1);
+    const o = {n: it[0], u: it[1], b: 1}; if (it[2] === 'local') o.l = 1; if (it[2] === 'open') o.o = 1;
+    if (restore) { pos[B.g] = pos[B.g] || 0; G.items.splice(pos[B.g]++, 0, o); } else G.items.push(o);
+    L.seen.push(it[1]);
   }));
   if (old) old.forEach(m => { if (!m || !m.u) return; const G = L.groups.find(g => g.id === m.g) || L.groups[0]; if (G) G.items.push({n: m.n, u: m.u}); });
   saveL();
@@ -248,6 +257,7 @@ LG.addEventListener('dragend', () => { drag = null; unmark(); LG.querySelectorAl
 
 $('addBtn').onclick = () => $('addBox').classList.toggle('on');
 $('editBtn').onclick = () => { const on = document.body.classList.toggle('edit'); $('editBtn').textContent = on ? '정리 끝' : '정리'; paintLinks(); if (on) toast('링크를 끌어서 순서와 분류를 바꿀 수 있어요'); };
+$('baseBtn').onclick = () => { syncBase(true); paintLinks(); toast('빠진 기본 링크를 다시 넣었어요'); };
 $('grpBtn').onclick = () => { const n = (prompt('새 분류 이름') || '').trim().slice(0, 20); if (!n) return; L.groups.push({id: 'u' + Date.now(), g: n, items: []}); saveL(); paintLinks(); };
 $('aOk').onclick = () => {
   const n = $('aName').value.trim(); let u = $('aUrl').value.trim(); if (!n || !u) return toast('이름과 주소를 적어 주세요');
