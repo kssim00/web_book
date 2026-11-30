@@ -379,7 +379,7 @@ function showCard(i) {
   if (it.gate) {
     const k = 'cos2';
     $('cDesc').textContent = (passed(it) ? '🎉 합격했어요! ' : '') + it.desc;
-    box.appendChild(btn('go', '🗼 COS 시험 연습 하러 가기', () => window.open('https://kssim00.github.io/coden_edu/cos_scratch2_lab/index.html', '_blank')));
+    box.appendChild(btn('go', '🗼 COS 시험 연습 하러 가기', () => window.open('https://kssim00.github.io/coden_edu/cos_scratch_lab/index.html', '_blank')));
     if (TEACHER()) box.appendChild(btn('t', passed(it) ? '🔑 합격 표시 지우기' : '🔑 합격 표시하기 (선생님)', () => { S.scratch[k] = !passed(it); save(); paint(); showCard(i); if (S.scratch[k]) { toast('🏅 COS 2급 합격! 게임 만들기 섬이 열렸어요.'); const ni = nowIdx(); if (ni > i) setTimeout(() => goTo(ni), 1200); } }));
   } else if (it.gal) {
     $('cDesc').textContent = it.sub + ' · ⭐ ' + galDone(it) + ' / ' + it.ids.length;
