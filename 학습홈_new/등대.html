@@ -320,8 +320,9 @@ $('fileNote').textContent = '수업자료는 열기 도우미를 설치한 이 �
 const HOME = window.TEACHER_HOME || location.href;
 function fileChip(s, f) {
   let u = s.dir + f[1]; try { u = new URL(u, HOME).href; } catch (e) {}
-  if (!/^file:/i.test(u)) return '<span class="chip off">' + inner(f[0], f[1]) + '</span>';
-  return '<a class="chip" href="' + esc('codenopen:' + u) + '">' + inner(f[0], f[1]) + '</a>';
+  const dir = !f[1] || /\/$/.test(f[1]), name = inner((dir ? '📁 ' : '') + f[0]);   /* 폴더는 탐색기로 열림 */
+  if (!/^file:/i.test(u)) return '<span class="chip off">' + name + '</span>';
+  return '<a class="chip"' + (dir ? ' title="폴더 열기"' : '') + ' href="' + esc('codenopen:' + u) + '">' + name + '</a>';
 }
 $('fileTree').innerHTML = FILES.map((F, i) => {
   const n = F.sub.reduce((a, s) => a + s.files.length, 0);
