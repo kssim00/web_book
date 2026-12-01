@@ -81,6 +81,7 @@ summary em{font-style:normal;font-size:13px;font-weight:600;color:#7f90a8;margin
 .m.now .t::after{content:" · 지금";font-size:12px;font-weight:600}
 .m a,.m button{font-size:13px;color:#9fb0c7;flex:none}
 .m a:hover,.m button:hover{color:#ffd88a;text-decoration:underline}
+.m .org{flex:none;display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#9fb0c7}
 .gate{position:fixed;inset:0;background:#0e1a2b;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:9;text-align:center}
 .gate.on{display:flex}
 .gate b{font-size:22px}
@@ -363,6 +364,13 @@ function paintEtc() {
   $('me').innerHTML = '';
   $('list').innerHTML = ETC.map(G => { const rows = G[1].filter(r => !q || (G[0] + ' ' + r[0]).indexOf(q) >= 0); return rows.length ? '<div class="sec">' + esc(G[0]) + '</div>' + rows.map((r, i) => '<div class="m"><span class="no">' + (i + 1) + '</span><span class="t">' + esc(r[0]) + '</span><a target="_blank" href="' + esc(r[1]) + '">교재</a></div>').join('') : ''; }).join('') || '<p class="note">찾는 교재가 없어요.</p>';
 }
+/* 원본: 미션의 완성작 원본 파일(1_완성작/…)을 열기 도우미로 바로 연다. 파일이 여러 개면 "원본 1 2 3"(수업 단계 순서) */
+const ORG = {entry: ['1_완성작/엔트리/', window.ENTRY_FILES || {}], scratch: ['1_완성작/스크래치/', window.SCRATCH_FILES || {}]};
+function orig(c, id) {
+  const O = ORG[c], fs = O && O[1][id]; if (!fs || !fs.length) return '';
+  const L = (p, t) => { let u = O[0] + p; try { u = new URL(u, HOME).href; } catch (e) {} return '<a title="' + esc(p.split('/').pop()) + '" href="' + esc('codenopen:' + u) + '">' + t + '</a>'; };
+  return fs.length === 1 ? L(fs[0], '원본') : '<span class="org">원본' + fs.map((p, i) => L(p, i + 1)).join('') + '</span>';
+}
 function paintTools() {
   $('find').placeholder = cur === 'py' || cur === 'etc' ? '교재 찾기' : '미션 찾기';
   if (cur === 'py') return paintPy();
@@ -377,6 +385,7 @@ function paintTools() {
     return '<div class="sec">' + esc(n.title) + (n.opt ? ' · 선택' : '') + '</div>' + ms.map(m =>
       '<div class="m' + (done[m[0]] ? ' done' : '') + (m[0] === now ? ' now' : '') + '"><span class="no">' + esc(m[1]) + '</span><span class="t">' + esc(m[2]) + '</span>' +
       (m[4] ? '<a target="_blank" href="' + esc(m[4]) + '">열기</a>' : '<a target="_blank" href="' + sheet(cur, m) + '">미션지</a>' + (hasPv(cur, m[0]) ? '<a target="_blank" href="' + pv(cur, m) + '">완성작</a>' : '')) +
+      orig(cur, m[0]) +
       (n.opt ? '' : '<button data-id="' + m[0] + '" data-t="' + esc(m[1] + ' ' + m[2]) + '">진도</button>') + '</div>').join('');
   }).join('') || '<p class="note">찾는 미션이 없어요.</p>';
   document.querySelectorAll('.m button').forEach(b => b.onclick = () => setNow(b.dataset.id, b.dataset.t));
