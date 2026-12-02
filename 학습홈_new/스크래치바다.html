@@ -76,6 +76,7 @@ body.card-on .cont{display:none}
 .pv .lnk{font-size:15px;font-weight:800;color:#0f6f9e;text-decoration:none;white-space:nowrap}
 .pv .lnk:hover{text-decoration:underline;text-underline-offset:4px}
 .btn.fin{background:#14232c;color:#fff}
+.btn.ln{background:none;color:#4c9422;padding:4px;font-size:14px}.btn.ln.off{color:#a3ad99;font-weight:700;font-size:13px}
 </style>
 </head>
 <body>
@@ -389,6 +390,8 @@ function showCard(i) {
     box.appendChild(btn('go', '▶ 열기', () => window.open(it.url, '_blank')));
   } else if (MS[it.id]) {
     box.appendChild(btn('go', '▶ 미리 해보기', () => openPv(i)));
+    if (st === 'done') box.appendChild(btn('ln off', '완료 취소', () => { delete S.scratch.done[it.id]; save(); paint(); showCard(i); }));
+    else box.appendChild(btn('fin', '미션 완료 ⭐', () => finish(it.id)));
   } else {
     $('cDesc').textContent = it.sub;
     if (pvUrl(it)) box.appendChild(btn('go', '▶ 미리 해보기', () => openPv(i)));
