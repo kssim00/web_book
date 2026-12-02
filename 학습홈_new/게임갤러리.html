@@ -82,7 +82,7 @@ function show(i) {
   const m = ZONES[cur].ms[i]; if (m[4]) { window.open(m[4], '_blank'); return; }
   open = m; $('pvT').textContent = (m[1] === '선택' ? '' : m[1] + ' · ') + m[2];
   $('pvF').src = PV[m[0]] ? '스크래치미리보기.html?id=' + m[0] + '&t=' + encodeURIComponent(m[2]) : 'about:blank';
-  $('pvGo').style.display = MS[m[0]] ? '' : 'none';
+  $('pvGo').style.display = MS[m[0]] || m[5] ? '' : 'none'; $('pvGo').textContent = m[5] ? '학습지' : '미션지';
   $('pvFin').textContent = S.scratch.done[m[0]] ? '⭐ 완료함' : '완료';
   $('pv').classList.add('show');
 }
@@ -92,7 +92,7 @@ $('grid').addEventListener('click', e => { const c = e.target.closest('.c'); if 
 $('pvX').addEventListener('click', hide);
 $('pv').addEventListener('click', e => { if (e.target.id === 'pv') hide(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
-$('pvGo').addEventListener('click', () => { if (open) location.href = '스크래치미션.html?id=' + open[0] + (open[1] && open[1] !== '선택' && open[1] !== '쉼터' ? '&n=' + encodeURIComponent(open[1]) : ''); });
+$('pvGo').addEventListener('click', () => { if (open && open[5]) { window.open(open[5], '_blank'); return; } if (open) location.href = '스크래치미션.html?id=' + open[0] + (open[1] && open[1] !== '선택' && open[1] !== '쉼터' ? '&n=' + encodeURIComponent(open[1]) : ''); });
 $('pvFin').addEventListener('click', () => { if (!open) return; if (S.scratch.done[open[0]]) delete S.scratch.done[open[0]]; else S.scratch.done[open[0]] = 1; save(); $('pvFin').textContent = S.scratch.done[open[0]] ? '⭐ 완료함' : '완료'; paint(); });
 paint();
 })();
