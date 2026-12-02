@@ -59,13 +59,19 @@ let S = {}; try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && type
 if (!S.scratch || typeof S.scratch !== 'object') S.scratch = {}; if (!S.scratch.done) S.scratch.done = {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const MS = window.SCRATCH_MISSIONS || {}, PV = window.SCRATCH_PV || {};
-const ZONES = (window.SCRATCH_COURSE || []).filter(n => n.zone === 'game' || n.zone === 'opt');
+/* 존에 tabs 가 있으면 탭을 나눔 (게임 오락실: 🥉 브론즈 · 🥈 실버 · 🥇 골드). 탭마다 id = 존 id(바다로 돌아가기), key = 주소 ?z= 값 */
+const ZONES = [];
+(window.SCRATCH_COURSE || []).filter(n => n.zone === 'game' || n.zone === 'opt').forEach(n => {
+  if (!n.tabs) { ZONES.push({id: n.id, key: n.id, title: n.title, ms: n.ms}); return; }
+  n.tabs.forEach((t, k) => ZONES.push({id: n.id, key: k ? n.id + (k + 1) : n.id, title: t[0], ms: t[1].map(id => n.ms.find(m => m[0] === id)).filter(Boolean)}));
+});
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const Q = new URLSearchParams(location.search), DONE = Q.get('done');
-let cur = Math.max(0, ZONES.findIndex(n => n.id === Q.get('z'))), open = null;
+let cur = Math.max(0, ZONES.findIndex(n => n.key === Q.get('z'))), open = null;
+if (DONE) { const k = ZONES.findIndex(n => n.ms.some(m => m[0] === DONE)); if (k >= 0) cur = k; }
 /* 미션지에서 '미션 완료'를 누르고 돌아온 경우 */
 if (DONE && ZONES.some(n => n.ms.some(m => m[0] === DONE))) { S.scratch.done[DONE] = 1; save(); }
-if (DONE || Q.get('at')) history.replaceState(null, '', location.pathname + '?z=' + (ZONES[cur] ? ZONES[cur].id : ''));
+if (DONE || Q.get('at')) history.replaceState(null, '', location.pathname + '?z=' + (ZONES[cur] ? ZONES[cur].key : ''));
 $('seg').innerHTML = ZONES.map((n, i) => '<button data-i="' + i + '">' + esc(n.title) + '</button>').join('');
 function paint() {
   const Z = ZONES[cur]; if (!Z) return;
