@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CODE:N - 크리스마스 카드 만들기</title>
+<style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
+
+:root{
+  --bg:#faf9f6;
+  --surface:#ffffff;
+  --ink:#1c1c22;
+  --sub:#6b6f76;
+  --line:#e9e6df;
+  --accent:#5b56e0;
+  --accent-soft:#efeeff;
+  --accent2:#ff6b57;
+  --code-bg:#1b1b23;
+  --code-ink:#e7e5f3;
+  --radius:18px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  line-height:1.6;
+  padding-left:252px;
+  transition:padding-left 0.28s ease;
+  word-break:keep-all; overflow-wrap:break-word;
+}
+body.nav-collapsed{padding-left:0;}
+a{color:inherit;}
+
+/* sidebar */
+.sidebar{
+  position:fixed; top:0; left:0; bottom:0; width:252px;
+  background:var(--surface); border-right:1px solid var(--line);
+  padding:26px 18px; display:flex; flex-direction:column;
+  z-index:60; overflow-y:auto;
+  transition:transform 0.28s ease;
+}
+body.nav-collapsed .sidebar{transform:translateX(-100%);}
+.sidebar-top{display:flex; align-items:center; gap:8px; margin-bottom:20px; flex-wrap:wrap;}
+.brand{
+  font-weight:800; font-size:0.8rem; letter-spacing:0.5px;
+  background:var(--ink); color:#fff; padding:5px 12px; border-radius:50px;
+}
+.edition-tag{
+  font-size:0.75rem; font-weight:700; color:var(--accent);
+  background:var(--accent-soft); padding:5px 11px; border-radius:50px;
+}
+.sidebar nav{display:flex; flex-direction:column; gap:2px; flex:1; margin-top:6px;}
+.sidebar nav a{
+  display:flex; align-items:baseline; gap:10px; padding:9px 10px; border-radius:10px;
+  font-size:0.85rem; color:var(--sub); text-decoration:none; font-weight:600;
+}
+.sidebar nav a span.n{font-size:0.7rem; font-weight:800; color:#c9c6bd; width:16px; flex-shrink:0;}
+.sidebar nav a:hover{background:var(--accent-soft); color:var(--accent);}
+.sidebar nav a.active{background:var(--accent); color:#fff;}
+.sidebar nav a.active span.n{color:rgba(255,255,255,0.7);}
+
+.nav-toggle{
+  position:fixed; top:50%; left:252px; z-index:70;
+  width:15px; height:52px; transform:translateY(-50%);
+  border-radius:0 8px 8px 0; border:none; border-left:none;
+  background:var(--line); color:var(--sub);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; padding:0; font-size:0.68rem; line-height:1;
+  opacity:0.55; transition:left 0.28s ease, opacity 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+.nav-toggle:hover{opacity:1; background:var(--accent-soft); color:var(--accent);}
+.nav-toggle::after{content:"‹";}
+body.nav-collapsed .nav-toggle{left:0;}
+body.nav-collapsed .nav-toggle::after{content:"›";}
+
+/* layout */
+main{max-width:780px; margin:0 auto; padding:0 24px;}
+.section{
+  padding:72px 0; border-top:1px solid var(--line);
+  scroll-margin-top:70px;
+}
+.section:first-of-type{border-top:none;}
+.hero{padding:64px 0 56px; border-top:none;}
+
+.eyebrow{
+  display:inline-block; font-size:0.8rem; font-weight:800; letter-spacing:0.6px;
+  color:var(--accent2); text-transform:uppercase; margin-bottom:10px;
+}
+.sec-num{font-size:0.8rem; font-weight:800; color:#c9c6bd; margin-right:8px;}
+h2.sec-title{
+  font-size:1.9rem; font-weight:800; margin:0 0 14px; letter-spacing:-0.5px;
+}
+.hero h1{
+  font-size:2.5rem; font-weight:800; margin:0 0 16px; letter-spacing:-1px; line-height:1.3;
+}
+.desc{font-size:1.05rem; color:var(--sub); margin:0 0 24px; max-width:600px;}
+.desc b{color:var(--ink); font-weight:700;}
+
+.code-card{
+  background:var(--code-bg); border-radius:var(--radius);
+  padding:22px 24px; margin:20px 0; overflow-x:auto;
+  box-shadow:0 14px 34px rgba(20,20,30,0.16);
+  transition:width 0.2s ease, margin 0.2s ease;
+}
+.code-dots{display:flex; gap:6px; margin-bottom:14px;}
+.code-dots span{width:9px; height:9px; border-radius:50%; background:#3a3a46;}
+pre{margin:0; font-family:'SF Mono','Consolas','Menlo',monospace; font-size:0.92rem; color:var(--code-ink); line-height:1.7;}
+.c-kw{color:#ff7f9c; font-weight:600;}
+.c-bi{color:#7fd8ff;}
+.c-str{color:#b9f18c;}
+.c-num{color:#ffc978;}
+.c-cm{color:#7a7d8c; font-style:italic;}
+
+.callout{
+  background:var(--accent-soft); border-radius:14px; padding:16px 18px;
+  font-size:0.92rem; color:var(--ink); margin:16px 0;
+}
+.callout b{color:var(--accent);}
+
+.preview-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:20px; margin:24px 0 8px; box-shadow:0 6px 18px rgba(20,20,30,0.05);
+}
+.preview-head{display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap;}
+.preview-tag{font-size:0.78rem; font-weight:800; color:#fff; background:var(--accent); padding:4px 10px; border-radius:50px;}
+.preview-head p{margin:0; font-size:0.95rem; color:var(--sub);}
+.preview-card canvas{width:60%; max-width:384px; height:auto; border-radius:14px; display:block; background:#191970; margin:0 auto;}
+.preview-controls{display:flex; align-items:center; justify-content:center; gap:12px; margin-top:14px; flex-wrap:wrap;}
+.preview-btn{
+  background:var(--accent); color:#fff; border:none; font-weight:700; font-size:0.92rem;
+  padding:10px 18px; border-radius:50px; cursor:pointer; transition:opacity 0.15s;
+}
+.preview-btn.ghost{background:var(--surface); color:var(--accent); border:1px solid var(--line);}
+.preview-note{font-size:0.86rem; color:var(--sub); margin:12px 0 0;}
+.preview-card.compact{padding:16px;}
+
+.summary-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:20px;}
+.summary-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:18px;
+  box-shadow:0 6px 18px rgba(20,20,30,0.05);
+}
+.summary-card code{font-family:'SF Mono',monospace; font-weight:700; color:var(--accent); font-size:0.95rem;}
+.summary-card p{margin:8px 0 0; font-size:0.88rem; color:var(--sub);}
+
+footer{
+  max-width:820px; margin:0 auto; padding:50px 24px 90px; text-align:center;
+}
+.copyright{color:#a8a49a; font-size:0.8rem;}
+
+@media (max-width:900px){
+  body{padding-left:0;}
+  .sidebar{transform:translateX(-100%); box-shadow:0 0 40px rgba(20,20,30,0.18);}
+  body.nav-open .sidebar{transform:translateX(0);}
+  .nav-toggle{left:0;}
+  .nav-toggle::after{content:"›";}
+  body.nav-open .nav-toggle{left:252px;}
+  body.nav-open .nav-toggle::after{content:"‹";}
+}
+@media (max-width:640px){
+  .hero h1{font-size:1.9rem;}
+  h2.sec-title{font-size:1.5rem;}
+  .summary-grid{grid-template-columns:1fr;}
+}
+
+/* mission + 교사용 답 */
+.mission{
+  background:var(--surface); border:2px solid var(--accent2); border-radius:16px;
+  padding:18px 20px; margin:22px 0;
+}
+.mission-tag{
+  display:inline-block; font-size:0.75rem; font-weight:800; letter-spacing:0.5px;
+  color:#fff; background:var(--accent2); padding:4px 11px; border-radius:50px; margin-bottom:10px;
+}
+.mission-q{margin:0 0 8px; font-size:1.05rem; font-weight:700;}
+.mission ul{margin:0; padding-left:20px; font-size:0.95rem; color:var(--sub);}
+.mission li{margin:4px 0;}
+.mission code{font-family:'SF Mono','Consolas',monospace; color:var(--accent); font-weight:700; font-size:0.9rem;}
+.t-ans{margin:14px 0 2px; padding:10px 16px; border:1.5px dashed #e03131; border-radius:10px; background:#fff5f5;}
+.t-ans-label{color:#e03131; font-size:12px; font-weight:800;}
+.t-ans pre{margin:4px 0 0; color:#e03131; font-family:Consolas,'Courier New',monospace; font-size:15px; line-height:1.6; white-space:pre-wrap;}
+.preview-card canvas{width:55%; max-width:330px;}
+
+/* 넣는 곳 안내 */
+.where{display:flex; align-items:center; gap:14px; margin:22px 0 -8px; padding:12px 16px;
+  background:#fff8e6; border:1.5px solid #ffd27a; border-radius:14px; flex-wrap:wrap;}
+.where-text{flex:1; min-width:220px; font-size:0.98rem; font-weight:700; color:#7a4b00;}
+.where-text small{display:block; font-weight:500; color:#9a6a1a; font-size:0.88rem; margin-top:2px;}
+.where-map{display:flex; flex-direction:column; gap:3px; font-size:0.74rem; font-weight:700; min-width:150px;}
+.where-map span{padding:3px 9px; border-radius:6px; background:#f1eee6; color:#b5b0a3;}
+.where-map span.on{background:#ff9f1c; color:#fff;}
+.where-map span.temp{background:#fff; color:#ff9f1c; border:1.5px dashed #ff9f1c;}
+.mission .where{margin:14px 0 0;}
+</style>
+</head>
+<body>
+
+<button class="nav-toggle" id="navToggle" aria-label="목차 열기/닫기"></button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-top">
+    <span class="brand">CODE:N</span>
+    <span class="edition-tag">크리스마스 카드</span>
+  </div>
+  <nav>
+    <a href="#s0"><span class="n">00</span>무엇을 만들까?</a>
+    <a href="#s1"><span class="n">01</span>밤하늘 준비하기</a>
+    <a href="#s2"><span class="n">02</span>트리 쌓기</a>
+    <a href="#s3"><span class="n">03</span>별과 기둥</a>
+    <a href="#s4"><span class="n">04</span>장식 방울 달기</a>
+    <a href="#s5"><span class="n">05</span>눈 내리기</a>
+    <a href="#s6"><span class="n">06</span>인사말 쓰기</a>
+    <a href="#s7"><span class="n">07</span>도전 미션</a>
+    <a href="#s8"><span class="n">08</span>정리</a>
+  </nav>
+</aside>
+
+<main>
+
+  <section class="section hero" id="s0">
+    <div class="eyebrow">TURTLE PROJECT</div>
+    <h1>터틀로 만드는<br>나만의 크리스마스 카드</h1>
+    <p class="desc"><b>함수</b>로 트리를 쌓고, <b>리스트</b>와 <b>랜덤</b>으로 방울과 눈을 뿌려서 세상에 하나뿐인 카드를 완성해요.</p>
+
+    <div class="preview-card">
+      <div class="preview-head">
+        <span class="preview-tag">미리보기</span>
+        <p>완성하면 이런 카드가 돼요.</p>
+      </div>
+      <canvas id="pvHero" width="480" height="560"></canvas>
+      <p class="preview-note">방울 색과 눈 위치는 랜덤이라서 실행할 때마다 카드가 조금씩 달라져요.</p>
+    </div>
+  </section>
+
+  <section class="section" id="s1">
+    <div class="eyebrow">STEP 1</div>
+    <h2 class="sec-title"><span class="sec-num">01</span>밤하늘 준비하기</h2>
+    <p class="desc">새 파일 <b>christmas_card.py</b>를 만들고 아래 코드를 그대로 입력해요. 앞으로 만들 함수와 실행 코드가 들어갈 자리도 주석으로 표시해 둬요.</p>
+    <div class="where" data-at="all"><div class="where-text">📍 새 파일에 이 코드를 그대로 입력해요<small>앞으로 나오는 코드는 모두 ② 함수 만드는 곳 또는 ③ 실행하는 곳 중 한 곳에 넣어요.</small></div></div>
+    <div class="code-card"><div class="code-dots"><span></span><span></span><span></span></div>
+<pre><code class="py">import turtle
+import random
+
+screen = turtle.Screen()
+screen.setup(600, 700)
+screen.bgcolor("midnight blue")
+screen.title("Merry Christmas!")
+
+t = turtle.Turtle()
+t.speed(0)
+t.hideturtle()
+
+# ---------- 함수 만드는 곳 ----------
+
+
+# ---------- 실행하는 곳 ----------
+
+
+turtle.done()</code></pre>
+    </div>
+    <div class="callout">화면은 가로 600, 세로 700이에요. 가운데가 <b>(0, 0)</b>이고 x는 -300~300, y는 -350~350까지 쓸 수 있어요.</div>
+    <div class="preview-card compact">
+      <div class="preview-head"><span class="preview-tag">미리보기</span><p>여기까지 실행하면 밤하늘색 배경만 보여요.</p></div>
+      <canvas id="pv1" width="480" height="560"></canvas>
+    </div>
+  </section>
+
+  <section class="section" id="s2">
+    <div class="eyebrow">STEP 2</div>
+    <h2 class="sec-title"><span class="sec-num">02</span>트리 쌓기</h2>
+    <p class="desc">삼각형을 그리는 <b>함수</b>를 하나 만들어 두면, 위치와 크기만 바꿔서 몇 번이든 부를 수 있어요. "함수 만드는 곳"에 입력해요.</p>
+    <div class="where" data-at="def"><div class="where-text">📍 ② 함수 만드는 곳에 넣어요</div></div>
+    <div class="code-card"><div class="code-dots"><span></span><span></span><span></span></div>
+<pre><code class="py">def triangle(x, y, size):
+    # (x, y)는 삼각형 밑변의 가운데
+    t.penup()
+    t.goto(x - size / 2, y)
+    t.pendown()
+    t.setheading(0)
+    t.color("forest green")
+    t.begin_fill()
+    for i in range(3):
+        t.forward(size)
+        t.left(120)
+    t.end_fill()</code></pre>
+    </div>
+    <div class="callout"><b>triangle(0, -30, 240)</b>이라고 부르면 밑변 가운데가 (0, -30)이고 한 변이 240인 삼각형이 그려져요.</div>
+    <div class="mission" id="m1">
+      <div class="mission-tag">MISSION 1</div>
+      <p class="mission-q">"실행하는 곳"에서 triangle()을 <b>3번</b> 불러 3층 트리를 쌓으세요.</p>
+      <ul>
+        <li>아래층은 <code>triangle(0, -30, 240)</code></li>
+        <li>위로 갈수록 y는 커지고, size는 작아져야 해요.</li>
+      </ul>
+      <div class="where" data-at="run"><div class="where-text">📍 triangle(...) 3줄은 ③ 실행하는 곳에 써요</div></div>
+
+    </div>
+    <div class="preview-card compact">
+      <div class="preview-head"><span class="preview-tag">미리보기</span><p>미션을 풀면 이렇게 보여요.</p></div>
+      <canvas id="pv2" width="480" height="560"></canvas>
+    </div>
+  </section>
+
+  <section class="section" id="s3">
+    <div class="eyebrow">STEP 3</div>
+    <h2 class="sec-title"><span class="sec-num">03</span>별과 기둥</h2>
+    <p class="desc">별은 <b>forward → right(144)</b>를 5번 반복하면 그려져요. 함수로 만들고, 실행하는 곳에서 <b>star(0, 235, 40)</b>으로 불러요.</p>
+    <div class="where" data-at="def"><div class="where-text">📍 ② 함수 만드는 곳에 넣어요<small>triangle 함수 아래에 이어서 써요.</small></div></div>
+    <div class="code-card"><div class="code-dots"><span></span><span></span><span></span></div>
+<pre><code class="py">def star(x, y, size):
+    t.penup()
+    t.goto(x - size / 2, y)
+    t.pendown()
+    t.setheading(0)
+    t.color("gold")
+    t.begin_fill()
+    for i in range(5):
+        t.forward(size)
+        t.right(144)
+    t.end_fill()</code></pre>
+    </div>
+    <div class="mission" id="m2">
+      <div class="mission-tag">MISSION 2</div>
+      <p class="mission-q">별 함수를 참고해서 나무 기둥을 그리는 <b>trunk(x, y)</b> 함수를 만들고, <code>trunk(0, -30)</code>으로 부르세요.</p>
+      <ul>
+        <li>가로 40, 세로 50인 갈색(<code>"saddle brown"</code>) 직사각형</li>
+        <li>시작 위치는 <code>t.goto(x - 20, y)</code>, 아래쪽으로 그려요 (<code>right(90)</code>)</li>
+        <li>for 반복은 <b>2번</b>만 써요.</li>
+      </ul>
+      <div class="where" data-at="both"><div class="where-text">📍 def trunk(x, y): 는 ② 함수 만드는 곳, trunk(0, -30) 은 ③ 실행하는 곳<small>실행하는 곳에서는 triangle 3줄보다 위에 써요.</small></div></div>
+
+    </div>
+    <div class="preview-card compact">
+      <div class="preview-head"><span class="preview-tag">미리보기</span><p>별과 기둥이 생겼어요.</p></div>
+      <canvas id="pv3" width="480" height="560"></canvas>
+    </div>
+  </section>
+
+  <section class="section" id="s4">
+    <div class="eyebrow">STEP 4</div>
+    <h2 class="sec-title"><span class="sec-num">04</span>장식 방울 달기</h2>
+    <p class="desc"><b>random.choice(리스트)</b>는 리스트에서 하나를 랜덤으로 골라 줘요. 아래는 방울 <b>1개</b>를 다는 코드예요.</p>
+    <div class="where" data-at="test"><div class="where-text">📍 ③ 실행하는 곳 맨 아래에 잠깐 넣어 실행해 봐요<small>방울 1개가 찍히는 걸 확인했으면 지워요. 진짜 코드는 미션에서 함수로 만들어요.</small></div></div>
+    <div class="code-card"><div class="code-dots"><span></span><span></span><span></span></div>
+<pre><code class="py">colors = ["red", "gold", "deep sky blue"]
+
+t.penup()
+t.goto(-30, 150)
+t.dot(16, random.choice(colors))</code></pre>
+    </div>
+    <div class="callout">좌표 여러 개는 리스트에 담아 두면 편해요. <b>spots = [(-25, 150), (-50, 80)]</b>처럼 만들고 <b>for x, y in spots:</b>로 하나씩 꺼낼 수 있어요.</div>
+    <p class="desc">방울 자리를 처음부터 다 정하기는 어려워요. 먼저 <b>왼쪽 방울 4개</b>의 좌표를 줄게요.</p>
+    <div class="where" data-at="def"><div class="where-text">📍 ② 함수 만드는 곳 — balls() 함수 안에 넣어요</div></div>
+    <div class="code-card"><div class="code-dots"><span></span><span></span><span></span></div>
+<pre><code class="py">spots = [(-25, 150),     # 위층
+         (-50, 80),      # 가운데층
+         (-85, -5),      # 아래층 바깥쪽
+         (-30, 20)]      # 아래층 안쪽</code></pre>
+    </div>
+    <div class="mission" id="m3">
+      <div class="mission-tag">MISSION 3</div>
+      <p class="mission-q">방울을 다는 <b>balls()</b> 함수를 만들고 불러 보세요.</p>
+      <ul>
+        <li>색 리스트 <code>colors</code>에 색을 <b>4가지 이상</b> 넣어요.</li>
+        <li>위의 <code>spots</code>에 <b>오른쪽 방울 4개</b>의 좌표를 추가해서, 왼쪽과 똑같은 높이에 방울이 달리게 하세요.</li>
+        <li>힌트: 트리 가운데는 x = 0이에요. 왼쪽과 오른쪽 자리는 좌표에서 무엇이 다를까요?</li>
+        <li>for 반복으로 모든 자리에 방울을 찍어요.</li>
+      </ul>
+      <div class="where" data-at="both"><div class="where-text">📍 def balls(): 는 ② 함수 만드는 곳, balls() 는 ③ 실행하는 곳<small>balls()는 트리와 별을 그린 다음 줄에 써요.</small></div></div>
+
+    </div>
+    <p class="desc">방울을 더 달고 싶다면 <b>클릭 도우미</b>를 써 보세요. 아래 코드를 <b>turtle.done() 바로 위</b>에 잠깐 넣으면, 클릭한 자리의 좌표가 터미널에 출력돼요.</p>
+    <div class="where" data-at="done"><div class="where-text">📍 ④ turtle.done() 바로 위에 잠깐 넣어요<small>방울 자리를 다 찾았으면 이 코드는 지워요.</small></div></div>
+    <div class="code-card"><div class="code-dots"><span></span><span></span><span></span></div>
+<pre><code class="py">def show(x, y):
+    print((int(x), int(y)), end=", ")   # 클릭한 좌표 출력
+    t.penup()
+    t.goto(x, y)
+    t.dot(16, "red")                    # 방울 미리 찍어 보기
+
+screen.onclick(show)</code></pre>
+    </div>
+    <div class="mission" id="m3b">
+      <div class="mission-tag">MISSION 3 + 클릭 도우미</div>
+      <p class="mission-q">트리를 클릭해서 얻은 좌표로 방울을 <b>3개 이상</b> 더 달아 보세요.</p>
+      <ul>
+        <li>터미널에 출력된 좌표를 복사해서 <code>spots</code> 리스트에 붙여 넣어요.</li>
+        <li>다 달았으면 클릭 도우미 코드는 지워요.</li>
+      </ul>
+      <div class="where" data-at="def"><div class="where-text">📍 출력된 좌표는 ② balls() 함수 안의 spots 리스트에 붙여 넣어요</div></div>
+
+    </div>
+    <div class="preview-card compact">
+      <div class="preview-head"><span class="preview-tag">미리보기</span><p>왼쪽·오른쪽 방울 8개를 단 모습이에요. 색은 실행할 때마다 달라져요.</p></div>
+      <canvas id="pv4" width="480" height="560"></canvas>
+    </div>
+  </section>
+
+  <section class="section" id="s5">
+    <div class="eyebrow">STEP 5</div>
+    <h2 class="sec-title"><span class="sec-num">05</span>눈 내리기</h2>
+    <p class="desc"><b>random.randint(a, b)</b>로 좌표를 뽑으면 아무 데나 점을 찍을 수 있어요. 아래는 눈 <b>1개</b>를 찍는 코드예요.</p>
+    <div class="where" data-at="test"><div class="where-text">📍 ③ 실행하는 곳 맨 아래에 잠깐 넣어 실행해 봐요<small>눈 1개가 찍히는 걸 확인했으면 지워요.</small></div></div>
+    <div class="code-card"><div class="code-dots"><span></span><span></span><span></span></div>
+<pre><code class="py">x = random.randint(-290, 290)
+y = random.randint(-200, 340)
+t.penup()
+t.goto(x, y)
+t.dot(5, "white")</code></pre>
+    </div>
+    <div class="mission" id="m4">
+      <div class="mission-tag">MISSION 4</div>
+      <p class="mission-q">눈을 뿌리는 <b>snow()</b> 함수를 만들고 불러 보세요.</p>
+      <ul>
+        <li>눈을 <b>50개</b> 찍어요.</li>
+        <li>눈 크기도 3~7 사이 랜덤으로 바꿔 보세요.</li>
+        <li>생각해 보기: 눈이 트리를 가리지 않고 <b>트리 뒤</b>에 보이게 하려면 snow()를 어디에서 불러야 할까요?</li>
+      </ul>
+      <div class="where" data-at="both"><div class="where-text">📍 def snow(): 는 ② 함수 만드는 곳, snow() 는 ③ 실행하는 곳<small>snow()를 실행하는 곳의 어느 줄에 둘지는 아래 "생각해 보기"로 정해요.</small></div></div>
+
+    </div>
+    <div class="preview-card compact">
+      <div class="preview-head"><span class="preview-tag">미리보기</span><p>눈이 트리 뒤쪽에 내려요.</p></div>
+      <canvas id="pv5" width="480" height="560"></canvas>
+    </div>
+  </section>
+
+  <section class="section" id="s6">
+    <div class="eyebrow">STEP 6</div>
+    <h2 class="sec-title"><span class="sec-num">06</span>인사말 쓰기</h2>
+    <p class="desc"><b>write()</b>로 화면에 글씨를 쓸 수 있어요. 글씨는 거북이가 서 있는 자리에 써져요.</p>
+    <div class="where" data-at="test"><div class="where-text">📍 ③ 실행하는 곳 맨 아래에 잠깐 넣어 실행해 봐요<small>글씨가 써지는 걸 확인했으면 지워요. 진짜 코드는 미션에서 함수로 만들어요.</small></div></div>
+    <div class="code-card"><div class="code-dots"><span></span><span></span><span></span></div>
+<pre><code class="py">t.penup()
+t.color("white")
+t.goto(0, -200)
+t.write("Merry Christmas!", align="center", font=("Arial", 30, "bold"))</code></pre>
+    </div>
+    <div class="callout">받는 사람 이름은 창으로 물어볼 수 있어요. <b>name = screen.textinput("크리스마스 카드", "받는 사람 이름을 입력하세요")</b></div>
+    <div class="mission" id="m5">
+      <div class="mission-tag">MISSION 5</div>
+      <p class="mission-q">인사말을 쓰는 <b>message(name)</b> 함수를 만들어 카드를 완성하세요.</p>
+      <ul>
+        <li>"Merry Christmas!" 아래에 금색으로 <b>To. 이름</b>을 써요. (글자 크기 18)</li>
+        <li>이름은 실행하는 곳 맨 위에서 textinput으로 입력받아요.</li>
+        <li>이름을 입력하지 않으면 "You"가 들어가게 if문을 써 보세요.</li>
+      </ul>
+      <div class="where" data-at="both"><div class="where-text">📍 def message(name): 는 ② 함수 만드는 곳, name = ... 과 message(name) 은 ③ 실행하는 곳<small>name = screen.textinput(...)은 실행하는 곳 맨 위, message(name)은 맨 아래에 써요.</small></div></div>
+
+    </div>
+    <div class="preview-card">
+      <div class="preview-head"><span class="preview-tag">미리보기</span><p>완성! 화면을 캡처해서 카드로 보내 보세요.</p></div>
+      <canvas id="pv6" width="480" height="560"></canvas>
+    </div>
+  </section>
+
+  <section class="section" id="s7">
+    <div class="eyebrow">CHALLENGE</div>
+    <h2 class="sec-title"><span class="sec-num">07</span>도전 미션</h2>
+    <p class="desc">카드를 완성했다면 나만의 카드로 더 꾸며 보세요.</p>
+    <div class="mission" id="m6">
+      <div class="mission-tag">도전 1</div>
+      <p class="mission-q">triangle()을 3번 쓰는 대신 <b>for 반복</b>으로 5층 트리를 만들어 보세요.</p>
+      <ul><li>층이 내려갈수록 y는 작아지고 size는 커져요. <code>i</code>를 이용해 계산해 보세요.</li></ul>
+      <div class="where" data-at="run"><div class="where-text">📍 ③ 실행하는 곳의 triangle 3줄을 지우고 그 자리에 for문을 써요</div></div>
+
+    </div>
+    <div class="mission">
+      <div class="mission-tag">도전 2</div>
+      <p class="mission-q">사각형 함수를 만들어 트리 옆에 <b>선물 상자</b>를 놓아 보세요.</p>
+    </div>
+    <div class="mission">
+      <div class="mission-tag">도전 3</div>
+      <p class="mission-q">dot()을 3개 쌓아 <b>눈사람</b>을 만들어 보세요.</p>
+    </div>
+  </section>
+
+  <section class="section" id="s8">
+    <div class="eyebrow">SUMMARY</div>
+    <h2 class="sec-title"><span class="sec-num">08</span>오늘 배운 것, 한눈에 정리!</h2>
+    <p class="desc" style="margin-top:34px"><b>완성된 파일은 이런 모양</b>이에요. 함수는 위에서 만들고, 아래에서 순서대로 불러요.</p>
+    <div class="code-card"><div class="code-dots"><span></span><span></span><span></span></div>
+<pre><code class="py"># ① import · 화면 준비
+import turtle
+import random
+screen = turtle.Screen()
+...
+t = turtle.Turtle()
+...
+
+# ② 함수 만드는 곳
+def triangle(x, y, size): ...
+def star(x, y, size): ...
+def trunk(x, y): ...
+def balls(): ...
+def snow(): ...
+def message(name): ...
+
+# ③ 실행하는 곳  (먼저 그린 것이 뒤로 가요)
+name = screen.textinput("크리스마스 카드", "받는 사람 이름을 입력하세요")
+snow()
+trunk(0, -30)
+triangle(0, -30, 240)
+triangle(0, 50, 180)
+triangle(0, 120, 120)
+star(0, 235, 40)
+balls()
+message(name)
+
+# ④ 끝
+turtle.done()</code></pre>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-card"><code>def triangle(x, y, size)</code><p>함수를 만들어 두면 값만 바꿔 여러 번 쓸 수 있다</p></div>
+      <div class="summary-card"><code>random.choice(리스트)</code><p>리스트에서 하나를 랜덤으로 고른다</p></div>
+      <div class="summary-card"><code>random.randint(a, b)</code><p>a부터 b 사이 랜덤한 정수를 뽑는다</p></div>
+      <div class="summary-card"><code>t.dot(크기, 색)</code><p>거북이가 서 있는 자리에 점을 찍는다</p></div>
+      <div class="summary-card"><code>t.write(글자, font=...)</code><p>화면에 글씨를 쓴다</p></div>
+      <div class="summary-card"><code>함수를 부르는 순서</code><p>먼저 그린 그림이 뒤에, 나중에 그린 그림이 앞에 보인다</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="copyright">Copyright © 2026 CODE:N ACADEMY</div>
+</footer>
+
+<script>
+// syntax highlight
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function highlight(code){
+  code = esc(code);
+  var token = /(#.*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(\d+\.?\d*)\b|\b(class|def|return|for|in|if|elif|else|import|and|or|not|pass|while|break|as|True|False)\b|\b(print|self|super|len|sum|round|int|range|input|str)\b/g;
+  return code.replace(token, function(m, cm, str, num, kw, bi){
+    if (cm) return '<span class="c-cm">'+cm+'</span>';
+    if (str) return '<span class="c-str">'+str+'</span>';
+    if (num) return '<span class="c-num">'+num+'</span>';
+    if (kw) return '<span class="c-kw">'+kw+'</span>';
+    if (bi) return '<span class="c-bi">'+bi+'</span>';
+    return m;
+  });
+}
+document.querySelectorAll('code.py').forEach(function(el){
+  el.innerHTML = highlight(el.textContent);
+});
+
+// sidebar toggle
+var isMobile = window.matchMedia('(max-width:900px)').matches;
+if (isMobile) document.body.classList.remove('nav-collapsed');
+var navToggle = document.getElementById('navToggle');
+navToggle.addEventListener('click', function(){
+  if (window.matchMedia('(max-width:900px)').matches){
+    document.body.classList.toggle('nav-open');
+  } else {
+    document.body.classList.toggle('nav-collapsed');
+  }
+});
+document.querySelectorAll('.sidebar nav a').forEach(function(a){
+  a.addEventListener('click', function(){
+    document.body.classList.remove('nav-open');
+  });
+});
+
+// scrollspy
+var navLinks = document.querySelectorAll('.sidebar nav a');
+var sections = document.querySelectorAll('main .section');
+var observer = new IntersectionObserver(function(entries){
+  entries.forEach(function(entry){
+    if (entry.isIntersecting){
+      navLinks.forEach(function(l){ l.classList.remove('active'); });
+      var link = document.querySelector('.sidebar nav a[href="#' + entry.target.id + '"]');
+      if (link) link.classList.add('active');
+    }
+  });
+}, { rootMargin: '-40% 0px -55% 0px' });
+sections.forEach(function(s){ observer.observe(s); });
+
+function fitCodeCards(){
+  var cards = document.querySelectorAll('.code-card');
+  cards.forEach(function(card){
+    card.style.width = '';
+    card.style.marginLeft = '';
+    card.style.marginRight = '';
+  });
+  if (window.matchMedia('(max-width:900px)').matches) return;
+  var gutter = 20;
+  var sidebarW = document.body.classList.contains('nav-collapsed') ? 0 : 252;
+  cards.forEach(function(card){
+    var pre = card.querySelector('pre');
+    if (!pre) return;
+    var normalWidth = card.getBoundingClientRect().width;
+    var neededWidth = pre.scrollWidth + 50;
+    if (neededWidth <= normalWidth + 1) return;
+    var rect = card.getBoundingClientRect();
+    var leftAvail = Math.max(0, rect.left - sidebarW - gutter);
+    var rightAvail = Math.max(0, window.innerWidth - rect.right - gutter);
+    var diff = Math.min(neededWidth - normalWidth, leftAvail + rightAvail);
+    if (diff <= 0) return;
+    var rightUse = Math.min(diff / 2, rightAvail);
+    var leftUse = Math.min(diff - rightUse, leftAvail);
+    rightUse = Math.min(diff - leftUse, rightAvail);
+    card.style.width = (normalWidth + leftUse + rightUse) + 'px';
+    card.style.marginLeft = '-' + leftUse + 'px';
+    card.style.marginRight = '-' + rightUse + 'px';
+  });
+}
+window.addEventListener('load', fitCodeCards);
+window.addEventListener('resize', fitCodeCards);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCodeCards);
+navToggle.addEventListener('click', function(){ setTimeout(fitCodeCards, 300); });
+
+// ===== 교사용 빨간 답 (선생님 모드에서만 보임) =====
+var ANSWERS = {
+  m1: 'triangle(0, -30, 240)     # 아래층\ntriangle(0, 50, 180)      # 가운데층\ntriangle(0, 120, 120)     # 위층',
+  m2: 'def trunk(x, y):\n    t.penup()\n    t.goto(x - 20, y)\n    t.pendown()\n    t.setheading(0)\n    t.color("saddle brown")\n    t.begin_fill()\n    for i in range(2):\n        t.forward(40)\n        t.right(90)\n        t.forward(50)\n        t.right(90)\n    t.end_fill()\n\n# 실행하는 곳 (트리보다 먼저 불러도 됨)\ntrunk(0, -30)',
+  m3: "def balls():\n    colors = [\"red\", \"gold\", \"deep sky blue\", \"orange\", \"hot pink\"]\n    # 윗줄: 주어진 왼쪽 좌표 / 아랫줄: x 부호만 반대인 오른쪽 좌표\n    spots = [(-25, 150), (-50, 80), (-85, -5), (-30, 20),\n             (25, 150), (50, 80), (85, -5), (30, 20)]\n    for x, y in spots:\n        t.penup()\n        t.goto(x, y)\n        t.dot(16, random.choice(colors))\n\n# 실행하는 곳 (트리를 그린 다음)\nballs()",
+  m3b: "# 학생마다 좌표가 다름. 예: 가운데 줄에 3개 추가\nspots = [(-25, 150), (-50, 80), (-85, -5), (-30, 20),\n         (25, 150), (50, 80), (85, -5), (30, 20),\n         (0, 185), (0, 100), (0, -10)]\n\n# 확인: 좌표가 트리 안쪽인지, 클릭 도우미(show 함수, screen.onclick)를 지웠는지",
+  m4: 'def snow():\n    for i in range(50):\n        x = random.randint(-290, 290)\n        y = random.randint(-200, 340)\n        t.penup()\n        t.goto(x, y)\n        t.dot(random.randint(3, 7), "white")\n\n# 실행하는 곳: 트리보다 먼저(맨 위에서) 불러야 눈이 트리 뒤로 간다\nsnow()',
+  m5: 'def message(name):\n    t.penup()\n    t.color("white")\n    t.goto(0, -200)\n    t.write("Merry Christmas!", align="center", font=("Arial", 30, "bold"))\n    t.goto(0, -245)\n    t.color("gold")\n    t.write("To. " + name, align="center", font=("Arial", 18, "normal"))\n\n# 실행하는 곳 (전체)\nname = screen.textinput("크리스마스 카드", "받는 사람 이름을 입력하세요")\nif name is None or name == "":\n    name = "You"\n\nsnow()\ntrunk(0, -30)\ntriangle(0, -30, 240)\ntriangle(0, 50, 180)\ntriangle(0, 120, 120)\nstar(0, 235, 40)\nballs()\nmessage(name)',
+  m6: 'for i in range(5):\n    triangle(0, 150 - i * 45, 80 + i * 40)'
+};
+(function(){
+  var teacher = false;
+  try { teacher = localStorage.getItem('학습홈_admin') === '1'; } catch (e) {}
+  if (!teacher) return;
+  Object.keys(ANSWERS).forEach(function(id){
+    var box = document.getElementById(id);
+    if (!box) return;
+    var d = document.createElement('div'); d.className = 't-ans';
+    var l = document.createElement('div'); l.className = 't-ans-label'; l.textContent = '정답 (교사용)';
+    var p = document.createElement('pre'); p.textContent = ANSWERS[id];
+    d.appendChild(l); d.appendChild(p); box.appendChild(d);
+  });
+})();
+
+// ===== 카드 미리보기 (turtle 좌표 -300~300, -350~350 → canvas 480x560) =====
+var SC = 0.8;
+function tf(x, y){ return [240 + x*SC, 280 - y*SC]; }
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function poly(ctx, pts, color){
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  pts.forEach(function(p, i){ var q = tf(p[0], p[1]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
+  ctx.closePath(); ctx.fill();
+}
+function dot(ctx, x, y, size, color){
+  var p = tf(x, y);
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(p[0], p[1], size/2*SC, 0, Math.PI*2); ctx.fill();
+}
+function tri(ctx, x, y, s){ poly(ctx, [[x-s/2, y], [x+s/2, y], [x, y + s*0.866]], '#228b22'); }
+
+function paint(id, o){
+  var c = document.getElementById(id); if (!c) return;
+  var ctx = c.getContext('2d');
+  ctx.fillStyle = '#191970'; ctx.fillRect(0, 0, 480, 560);
+  if (o.snow){
+    var r = mulberry32(11);
+    for (var i=0; i<50; i++) dot(ctx, -290 + r()*580, -200 + r()*540, 3 + Math.floor(r()*5), '#ffffff');
+  }
+  if (o.trunk) poly(ctx, [[-20,-30],[20,-30],[20,-80],[-20,-80]], '#8b4513');
+  if (o.tree){ tri(ctx, 0, -30, 240); tri(ctx, 0, 50, 180); tri(ctx, 0, 120, 120); }
+  if (o.star) poly(ctx, [[-20,235],[20,235],[-12.4,211.5],[0,249.5],[12.4,211.5]], '#ffd700');
+  if (o.balls){
+    var extra = o.extra ? [[0,185],[0,100],[0,-10]] : [];
+    var colors = ['#ff0000','#ffd700','#00bfff','#ffa500','#ff69b4'];
+    var r2 = mulberry32(5);
+    [[-25,150],[-50,80],[-85,-5],[-30,20],[25,150],[50,80],[85,-5],[30,20]].concat(extra).forEach(function(s){
+      dot(ctx, s[0], s[1], 16, colors[Math.floor(r2()*colors.length)]);
+    });
+  }
+  if (o.msg){
+    ctx.textAlign = 'center';
+    var a = tf(0, -200), b = tf(0, -245);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 32px Arial'; ctx.fillText('Merry Christmas!', a[0], a[1]);
+    ctx.fillStyle = '#ffd700'; ctx.font = '19px Arial'; ctx.fillText('To. 친구', b[0], b[1]);
+  }
+}
+paint('pv1', {});
+paint('pv2', { tree:true });
+paint('pv3', { tree:true, trunk:true, star:true });
+paint('pv4', { tree:true, trunk:true, star:true, balls:true });
+paint('pv5', { tree:true, trunk:true, star:true, balls:true, extra:true, snow:true });
+paint('pv6', { tree:true, trunk:true, star:true, balls:true, extra:true, snow:true, msg:true });
+paint('pvHero', { tree:true, trunk:true, star:true, balls:true, extra:true, snow:true, msg:true });
+
+// ===== 넣는 곳 미니 지도 =====
+(function(){
+  var ROWS=['① import · 화면 준비','② 함수 만드는 곳','③ 실행하는 곳','④ turtle.done()'];
+  var ON={all:[0,1,2,3], def:[1], run:[2], both:[1,2], test:[], done:[]};
+  document.querySelectorAll('.where').forEach(function(w){
+    var at=w.getAttribute('data-at'), on=ON[at]||[];
+    var map=document.createElement('div'); map.className='where-map';
+    ROWS.forEach(function(r,i){
+      var sp=document.createElement('span'); sp.textContent=r;
+      if(on.indexOf(i)>-1) sp.className='on';
+      if(at==='test' && i===2){ sp.className='temp'; sp.textContent=r+' (잠깐)'; }
+      if(at==='done' && i===3){ sp.className='temp'; sp.textContent='▲ 여기 바로 위 (잠깐)'; }
+      map.appendChild(sp);
+      if(at==='done' && i===2){}
+    });
+    w.appendChild(map);
+  });
+})();
+</script>
+
+</body>
+</html>
