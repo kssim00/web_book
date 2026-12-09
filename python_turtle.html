@@ -1982,19 +1982,23 @@ turtle.mainloop()                         # 창 유지하기`
 },
 ];
 
+// 난이도 순서(쉬움 → 어려움). 완료 표시는 id로 저장되므로 순서를 바꾸거나 중간에 끼워 넣어도 된다.
+// 새 게임을 넣을 때는 겹치지 않는 영어 id를 꼭 붙이고, 한 번 정한 id는 바꾸지 않는다. (새 학습홈 lib/py_data.js BONUS의 id와 같게)
 const WORKSHEETS = [
-  { file:"turtle_tool_paint.html", icon:"🎨", title:"나만의 그림판", tag:"마우스 드래그 · 펜 제어" },
-  { file:"turtle_game_arrow.html", icon:"🏹", title:"화살 쏘기 게임", tag:"클릭 이벤트 · 좌표·거리 계산" },
-  { file:"turtle_game_maze.html", icon:"🌀", title:"미로 탈출 게임", tag:"2차원 좌표 · 리스트 · 함수 작성" },
-  { file:"turtle_game_cannon.html", icon:"💣", title:"대포 쏘기 게임", tag:"키보드 이벤트 · 랜덤 · 거리 계산" },
-  { file:"turtle_game_run.html", icon:"🏃", title:"도망 게임", tag:"전역변수(global) · 타이머 반복(ontimer)" },
-  { file:"turtle_game_abstract.html", icon:"🌈", title:"추상 화가 터틀", tag:"while 반복 · break · 랜덤 선택" },
-  { file:"turtle_game_pingpong.html", icon:"🏓", title:"핑퐁 게임", tag:"while 반복 · 속도(dx) · 충돌 판정" },
-  { file:"turtle_game_catch.html", icon:"🎯", title:"터틀 잡기 게임", tag:"리스트 · 랜덤 · 함수 · 타이머" },
-  { file:"turtle_game_race.html", icon:"🏁", title:"터틀 레이스 게임", tag:"리스트 · 랜덤 · while 반복 · 클래스(OOP)" },
-  { file:"turtle_tool_snow.html", icon:"🎄", title:"크리스마스 눈송이 애니메이션", tag:"클래스(OOP) · 랜덤 · while 반복 · 도형 그리기" },
-  { file:"turtle_tool_card.html", icon:"💌", title:"크리스마스 카드 만들기", tag:"함수 · 리스트 · 랜덤 · 도형 그리기" }
+  { id:"card", file:"turtle_tool_card.html", icon:"💌", title:"크리스마스 카드 만들기", tag:"함수 · 리스트 · 랜덤 · 도형 그리기" },
+  { id:"paint", file:"turtle_tool_paint.html", icon:"🎨", title:"나만의 그림판", tag:"마우스 드래그 · 펜 제어" },
+  { id:"catch", file:"turtle_game_catch.html", icon:"🎯", title:"터틀 잡기 게임", tag:"리스트 · 랜덤 · 함수 · 타이머" },
+  { id:"arrow", file:"turtle_game_arrow.html", icon:"🏹", title:"화살 쏘기 게임", tag:"클릭 이벤트 · 좌표·거리 계산" },
+  { id:"cannon", file:"turtle_game_cannon.html", icon:"💣", title:"대포 쏘기 게임", tag:"키보드 이벤트 · 랜덤 · 거리 계산" },
+  { id:"run", file:"turtle_game_run.html", icon:"🏃", title:"도망 게임", tag:"전역변수(global) · 타이머 반복(ontimer)" },
+  { id:"art", file:"turtle_game_abstract.html", icon:"🌈", title:"추상 화가 터틀", tag:"while 반복 · break · 랜덤 선택" },
+  { id:"maze", file:"turtle_game_maze.html", icon:"🌀", title:"미로 탈출 게임", tag:"2차원 좌표 · 리스트 · 함수 작성" },
+  { id:"pong", file:"turtle_game_pingpong.html", icon:"🏓", title:"핑퐁 게임", tag:"while 반복 · 속도(dx) · 충돌 판정" },
+  { id:"race", file:"turtle_game_race.html", icon:"🏁", title:"터틀 레이스 게임", tag:"리스트 · 랜덤 · while 반복 · 클래스(OOP)" },
+  { id:"snow", file:"turtle_tool_snow.html", icon:"🎄", title:"크리스마스 눈송이 애니메이션", tag:"클래스(OOP) · 랜덤 · while 반복 · 도형 그리기" }
 ];
+// 예전 저장 방식(w0~w10, 게임1~게임11 = 목록 순서 번호)을 id로 바꾸기 위한 표. 2026-12-09 이전 목록 순서 그대로 — 고치지 말 것.
+const LEGACY_W_ORDER = ["paint","arrow","maze","cannon","run","art","pong","catch","race","snow","card"];
 
 // 커리큘럼 목차용 카테고리 묶음 (session 번호 기준)
 const CURRICULUM_GROUPS = [
@@ -3297,34 +3301,50 @@ function _turtleDoneKey(){
   var n = _turtleStudentName();
   return (n ? n + '::' : '') + 'turtle_missions_done';
 }
+function _turtleNormKey(k){
+  k = (k || '').toString();
+  const m = k.match(/^w(\d+)$/);            // 예전 방식 w0, w1 … → w:id
+  if (m) { const id = LEGACY_W_ORDER[parseInt(m[1], 10)]; return id ? 'w:' + id : null; }
+  return k || null;
+}
 function getTurtleDone(){
-  try { return JSON.parse(localStorage.getItem(_turtleDoneKey()) || '[]'); }
-  catch(e){ return []; }
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(_turtleDoneKey()) || '[]'); } catch(e){ list = []; }
+  if (!Array.isArray(list)) list = [];
+  const out = [];
+  list.forEach(function(k){ k = _turtleNormKey(k); if (k && out.indexOf(k) < 0) out.push(k); });
+  return out;
 }
 function setTurtleDone(list){
   try { localStorage.setItem(_turtleDoneKey(), JSON.stringify(list)); }
   catch(e){}
 }
 
-// ── 시트에 보일 때는 u0/w0 대신 사람이 알아보기 쉬운 표시로 저장 ──
-// 커리큘럼(u0~u8) → 1부터 시작하는 번호(1~9), 보너스 게임(w0~w9) → "게임1"~"게임10"
+// ── 시트에 보일 때는 사람이 알아보기 쉬운 표시로 저장 ──
+// 커리큘럼(u0~u8) → 1부터 시작하는 번호(1~9), 보너스 게임(w:id) → "게임:id" (예: 게임:card)
 function _turtleKeyToLabel(key){
+  if (key.indexOf('w:') === 0) return '게임:' + key.slice(2);
   if (key.charAt(0) === 'u') return String(parseInt(key.slice(1), 10) + 1);
-  if (key.charAt(0) === 'w') return '게임' + (parseInt(key.slice(1), 10) + 1);
   return key;
 }
 function _turtleLabelToKey(label){
   label = (label || '').trim();
   if (!label) return null;
-  if (/^[uw]\d+$/.test(label)) return label; // 예전 형식(u0 등)으로 저장된 데이터도 그대로 인식
-  const gameMatch = label.match(/^게임(\d+)$/);
-  if (gameMatch) return 'w' + (parseInt(gameMatch[1], 10) - 1);
+  if (/^w:[a-z0-9_]+$/i.test(label)) return label;
+  if (/^[uw]\d+$/.test(label)) return _turtleNormKey(label);   // 예전 형식(u0, w3)도 인식
+  let m = label.match(/^게임:([a-z0-9_]+)$/i);
+  if (m) return 'w:' + m[1];
+  m = label.match(/^게임(\d+)$/);                               // 예전 형식 "게임4" = 예전 목록 4번째
+  if (m) { const id = LEGACY_W_ORDER[parseInt(m[1], 10) - 1]; return id ? 'w:' + id : null; }
   if (/^\d+$/.test(label)) return 'u' + (parseInt(label, 10) - 1);
   return null;
 }
 function _turtleSortOrder(key){
-  const n = parseInt(key.slice(1), 10) || 0;
-  return key.charAt(0) === 'w' ? 1000 + n : n;
+  if (key.indexOf('w:') === 0) {
+    const i = WORKSHEETS.findIndex(function(w){ return 'w:' + w.id === key; });
+    return 1000 + (i < 0 ? 999 : i);
+  }
+  return parseInt(key.slice(1), 10) || 0;
 }
 
 // ── 클라우드 동기화 (구글시트, 엔트리/스크래치와 같은 구조) ──
@@ -3399,7 +3419,7 @@ function showHome(){
     html += '<div class="intro-banner">보너스 게임이에요. 카드를 누르면 새 탭에서 게임이 열려요. 별 버튼을 누르면 미션 완료!</div>';
     html += '<div class="grid">';
     WORKSHEETS.forEach(function(w, i){
-      const key = 'w' + i;
+      const key = 'w:' + w.id;
       const isDone = doneList.indexOf(key) > -1;
       html += '<div class="card card-game" onclick="window.open(\'' + w.file + '\',\'_blank\')">'
         + '<span class="card-complete-btn' + (isDone ? ' done' : '') + '" data-key="' + key + '" title="미션 완료 표시">' + (isDone ? '✓' : '⭐') + '</span>'
@@ -3431,8 +3451,8 @@ function bindCompleteButtons(){
 function completeMission(btnEl){
   const key = btnEl.dataset.key;
   const isUnit = key.charAt(0) === 'u';
-  const idx = parseInt(key.slice(1), 10);
-  const title = isUnit ? ((UNITS[idx] || {}).title || '') : ((WORKSHEETS[idx] || {}).title || '');
+  const title = isUnit ? ((UNITS[parseInt(key.slice(1), 10)] || {}).title || '')
+                       : ((WORKSHEETS.find(function(w){ return 'w:' + w.id === key; }) || {}).title || '');
   const undoneIcon = isUnit ? '➜' : '⭐';
   const row = btnEl.closest('.py-toc-lesson');
 

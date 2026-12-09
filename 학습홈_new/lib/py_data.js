@@ -40,18 +40,20 @@ const TURTLE = [
     ['08', '키보드와 마우스로 움직이기', 'python_turtle.html', '키보드와 마우스 입력에 반응하게 만들어요.'],
     ['09', '미니 게임 만들기 - 터틀 피하기', 'python_turtle.html', '배운 것을 모아 피하기 게임을 완성해요.']]}
 ];
+/* 난이도 순서(쉬움 → 어려움). 완료 표시는 id(첫 칸)로 저장되므로 순서를 바꾸거나 중간에 끼워 넣어도 된다.
+   새 게임은 겹치지 않는 영어 id를 붙이고, 한 번 정한 id는 바꾸지 않는다. (python_turtle.html WORKSHEETS의 id와 같게) */
 const BONUS = [
+  ['card', '크리스마스 카드', 'turtle_tool_card.html', '함수 · 리스트 · 랜덤'],
   ['paint', '나만의 그림판', 'turtle_tool_paint.html', '마우스 드래그 · 펜 제어'],
+  ['catch', '터틀 잡기 게임', 'turtle_game_catch.html', '리스트 · 랜덤 · 함수 · 타이머'],
   ['arrow', '화살 쏘기 게임', 'turtle_game_arrow.html', '클릭 이벤트 · 좌표·거리 계산'],
-  ['maze', '미로 탈출 게임', 'turtle_game_maze.html', '2차원 좌표 · 리스트 · 함수 작성'],
   ['cannon', '대포 쏘기 게임', 'turtle_game_cannon.html', '키보드 이벤트 · 랜덤 · 거리 계산'],
   ['run', '도망 게임', 'turtle_game_run.html', '전역변수 · 타이머 반복'],
   ['art', '추상 화가 터틀', 'turtle_game_abstract.html', 'while True · break · random.choice'],
+  ['maze', '미로 탈출 게임', 'turtle_game_maze.html', '2차원 좌표 · 리스트 · 함수 작성'],
   ['pong', '핑퐁 게임', 'turtle_game_pingpong.html', 'while True · 속도 · 충돌 판정'],
-  ['catch', '터틀 잡기 게임', 'turtle_game_catch.html', '리스트 · 랜덤 · 함수 · 타이머'],
   ['race', '터틀 레이스 게임', 'turtle_game_race.html', '리스트 · 랜덤 · 클래스'],
-  ['snow', '크리스마스 눈송이', 'turtle_tool_snow.html', '클래스 · 랜덤 · 애니메이션'],
-  ['card', '크리스마스 카드', 'turtle_tool_card.html', '함수 · 리스트 · 랜덤']
+  ['snow', '크리스마스 눈송이', 'turtle_tool_snow.html', '클래스 · 랜덤 · 애니메이션']
 ];
 /* 실전 프로젝트 (python_ursina.html 의 #lesson-01 ~ 25 순서) */
 const URSINA = ['Ursina 시작하기', '도형 · 색 · 글자', '움직임과 회전', '움직임 경계 정하기', '카메라', '충돌', '키보드 입력', '플레이어 충돌', 'Entity 클래스', '버튼과 마우스', '이미지 애니메이션', '회전판 태양계', '빙글빙글 태양계의 비밀',
