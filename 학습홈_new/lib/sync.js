@@ -27,7 +27,7 @@ window.STUDY_API = 'https://script.google.com/macros/s/AKfycbxUN1NQaLn6mi2jgkFWT
 /* 선생님 ↔ 학생 화면 바꾸기 (2026-12-09)
    - 학습홈_admin = '1'  : 지금 선생님 화면(정답·빨간 답지가 보임)
    - 학습홈_admin_ok = '1': 이 브라우저에서 선생님 비밀번호로 로그인한 적이 있음 → 화면 바꾸기 단추가 보임
-   이름 칩(#who) 옆에 단추가 생기고, 이름 칩이나 단추를 누르면 선생님 화면 ↔ 학생 화면이 바뀐다.
+   이름 칩(#who) 자리에 단추가 생기고, 누르면 선생님 화면 ↔ 학생 화면이 바뀐다.
    학생 컴퓨터에서 선생님 표시를 완전히 지우려면 세계 지도 왼쪽 아래 🔑 이나 등대의 로그아웃을 누른다. */
 (function () {
   var AK = '학습홈_admin', OK = '학습홈_admin_ok';
@@ -39,7 +39,7 @@ window.STUDY_API = 'https://script.google.com/macros/s/AKfycbxUN1NQaLn6mi2jgkFWT
     if (!who || get(OK) !== '1' || document.getElementById('tView')) return;
     var b = document.createElement('button');
     b.id = 'tView'; b.type = 'button'; b.className = who.className;
-    b.style.cssText = 'cursor:pointer;margin-left:6px;white-space:nowrap';
+    b.style.cssText = 'cursor:pointer;white-space:nowrap' + (who.tagName === 'BUTTON' ? ';margin-left:6px' : '');
     var paint = function () {
       var on = get(AK) === '1';
       b.textContent = on ? '👩‍🏫 선생님 화면' : '🧒 학생 화면';
@@ -54,8 +54,9 @@ window.STUDY_API = 'https://script.google.com/macros/s/AKfycbxUN1NQaLn6mi2jgkFWT
     paint();
     b.addEventListener('click', flip);
     who.insertAdjacentElement('afterend', b);
-    /* 이름 칩이 따로 하는 일이 없는 화면(시작 화면의 탐험가 바꾸기 단추가 아닌 곳)에서는 이름 칩을 눌러도 바뀐다 */
-    if (who.tagName !== 'BUTTON') { who.style.cursor = 'pointer'; who.title = b.title; who.addEventListener('click', flip); }
+    /* 이름 칩이 따로 하는 일이 없는 화면에서는 이름 칩을 숨기고 이 단추 하나만 보인다.
+       시작 화면처럼 이름 칩이 '탐험가 바꾸기' 단추인 곳은 둘 다 둔다. */
+    if (who.tagName !== 'BUTTON') who.style.display = 'none';
   }
   window.studyTeacherView = init;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
