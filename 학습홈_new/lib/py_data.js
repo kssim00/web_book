@@ -50,7 +50,8 @@ const BONUS = [
   ['pong', '핑퐁 게임', 'turtle_game_pingpong.html', 'while True · 속도 · 충돌 판정'],
   ['catch', '터틀 잡기 게임', 'turtle_game_catch.html', '리스트 · 랜덤 · 함수 · 타이머'],
   ['race', '터틀 레이스 게임', 'turtle_game_race.html', '리스트 · 랜덤 · 클래스'],
-  ['snow', '크리스마스 눈송이', 'turtle_tool_snow.html', '클래스 · 랜덤 · 애니메이션']
+  ['snow', '크리스마스 눈송이', 'turtle_tool_snow.html', '클래스 · 랜덤 · 애니메이션'],
+  ['card', '크리스마스 카드', 'turtle_tool_card.html', '함수 · 리스트 · 랜덤']
 ];
 /* 실전 프로젝트 (python_ursina.html 의 #lesson-01 ~ 25 순서) */
 const URSINA = ['Ursina 시작하기', '도형 · 색 · 글자', '움직임과 회전', '움직임 경계 정하기', '카메라', '충돌', '키보드 입력', '플레이어 충돌', 'Entity 클래스', '버튼과 마우스', '이미지 애니메이션', '회전판 태양계', '빙글빙글 태양계의 비밀',
