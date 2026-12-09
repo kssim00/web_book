@@ -596,6 +596,7 @@ $('tCancel').addEventListener('click', closeT);
 $('tPw').addEventListener('keydown', e => { if (e.key === 'Enter') tryT(); if (e.key === 'Escape') closeT(); });
 $('tLog').addEventListener('click', e => { if (e.target.id === 'tLog') closeT(); });
 paintT();
+window.addEventListener('teacherview', paintT);
 
 /* ── 로그인·회원가입 ──
    계정·진도는 회원용 구글 Apps Script(lib/sync.js 의 STUDY_API)로 구글 시트에 저장. 주소가 비어 있으면 이 컴퓨터에만 저장.

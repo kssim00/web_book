@@ -49,7 +49,9 @@ window.STUDY_API = 'https://script.google.com/macros/s/AKfycbxUN1NQaLn6mi2jgkFWT
     var flip = function (e) {
       if (e) { e.preventDefault(); e.stopPropagation(); }
       set(AK, get(AK) === '1' ? null : '1');
-      location.reload();
+      /* 시작 화면(세계 지도)은 새로고침하면 로그인 화면으로 돌아가므로 새로고침 없이 바꾼다 */
+      if (who.tagName === 'BUTTON') { paint(); window.dispatchEvent(new Event('teacherview')); }
+      else location.reload();
     };
     paint();
     b.addEventListener('click', flip);
