@@ -39,7 +39,7 @@ window.STUDY_API = 'https://script.google.com/macros/s/AKfycbxUN1NQaLn6mi2jgkFWT
     if (!who || get(OK) !== '1' || document.getElementById('tView')) return;
     var b = document.createElement('button');
     b.id = 'tView'; b.type = 'button'; b.className = who.className;
-    b.style.cssText = 'cursor:pointer;white-space:nowrap' + (who.tagName === 'BUTTON' ? ';margin-left:6px' : '');
+    b.style.cssText = 'cursor:pointer;white-space:nowrap';
     var paint = function () {
       var on = get(AK) === '1';
       b.textContent = on ? '👩‍🏫 선생님 화면' : '🧒 학생 화면';
@@ -56,9 +56,8 @@ window.STUDY_API = 'https://script.google.com/macros/s/AKfycbxUN1NQaLn6mi2jgkFWT
     paint();
     b.addEventListener('click', flip);
     who.insertAdjacentElement('afterend', b);
-    /* 이름 칩이 따로 하는 일이 없는 화면에서는 이름 칩을 숨기고 이 단추 하나만 보인다.
-       시작 화면처럼 이름 칩이 '탐험가 바꾸기' 단추인 곳은 둘 다 둔다. */
-    if (who.tagName !== 'BUTTON') who.style.display = 'none';
+    /* 선생님 브라우저에서는 이름 칩을 숨기고 이 단추 하나만 보인다 (시작 화면 포함). */
+    who.style.display = 'none';
   }
   window.studyTeacherView = init;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
