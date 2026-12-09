@@ -652,7 +652,7 @@ function showAuth() {
 }
 function enterAs(id, h, r) {
   setA({id, h, role: r.role}); adopt(id, r.state);
-  if (API) { try { if (r.role === 'teacher') localStorage.setItem(T_KEY, '1'); else localStorage.removeItem(T_KEY); } catch (e) {} }
+  if (API) { try { if (r.role === 'teacher') { localStorage.setItem(T_KEY, '1'); localStorage.setItem('학습홈_admin_ok', '1'); } else { localStorage.removeItem(T_KEY); localStorage.removeItem('학습홈_admin_ok'); } } catch (e) {} }
   paintT(); introUI(); pushState();
   if (S.started && S.name) { showMap(); toast(r.role === 'teacher' ? '선생님 모드로 열었어요.' : S.name + ', 어서 와요!'); } else showIntro(true);
 }
