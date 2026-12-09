@@ -157,7 +157,7 @@ $('where').textContent = LOCAL ? '학원 컴퓨터' : '';
 const T_KEY = '학습홈_admin';
 const isT = () => { try { return localStorage.getItem(T_KEY) === '1'; } catch (e) { return false; } };
 if (!isT()) $('gate').classList.add('on');
-$('offBtn').onclick = () => { try { localStorage.removeItem(T_KEY); } catch (e) {} location.href = '시작.html?map=1'; };
+$('offBtn').onclick = () => { try { localStorage.removeItem(T_KEY); localStorage.removeItem('학습홈_admin_ok'); } catch (e) {} location.href = '시작.html?map=1'; };
 
 /* 탭 */
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {

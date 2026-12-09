@@ -581,14 +581,14 @@ function frame() {
 /* 선생님 로그인: 지도 왼쪽 아래 🔑. 예전 학습홈과 같은 표시(학습홈_admin)를 써서 미션 화면 정답 등이 보인다 */
 const T_PW = 'admin', T_KEY = '학습홈_admin';
 const isT = () => { try { return localStorage.getItem(T_KEY) === '1'; } catch (e) { return false; } };
-const paintT = () => { document.body.classList.toggle('teacher', isT()); $('tKey').title = isT() ? '선생님 모드 켜짐 · 누르면 꺼요' : '선생님 로그인'; };
+const paintT = () => { document.body.classList.toggle('teacher', isT()); $('tKey').title = (isT() || localStorage.getItem('학습홈_admin_ok') === '1') ? '선생님 로그인됨 · 누르면 로그아웃' : '선생님 로그인'; };
 const closeT = () => { $('tLog').classList.remove('on'); $('tPw').value = ''; };
 $('tKey').addEventListener('click', () => {
-  if (isT()) { try { localStorage.removeItem(T_KEY); } catch (e) {} paintT(); toast('선생님 모드를 껐어요.'); return; }
+  if (isT() || localStorage.getItem('학습홈_admin_ok') === '1') { try { localStorage.removeItem(T_KEY); localStorage.removeItem('학습홈_admin_ok'); } catch (e) {} paintT(); toast('선생님 로그아웃했어요.'); var tv = document.getElementById('tView'); if (tv) tv.remove(); return; }
   $('tLog').classList.add('on'); setTimeout(() => $('tPw').focus(), 50);
 });
 const tryT = () => {
-  if ($('tPw').value === T_PW) { try { localStorage.setItem(T_KEY, '1'); } catch (e) {} closeT(); paintT(); toast('선생님 모드가 켜졌어요. 미션 화면에서 정답이 보여요.'); }
+  if ($('tPw').value === T_PW) { try { localStorage.setItem(T_KEY, '1'); localStorage.setItem('학습홈_admin_ok', '1'); } catch (e) {} closeT(); paintT(); if (window.studyTeacherView) window.studyTeacherView(); toast('선생님 모드가 켜졌어요. 이름 옆 단추로 학생 화면과 바꿀 수 있어요.'); }
   else { const i = $('tPw'); i.classList.remove('bad'); void i.offsetWidth; i.classList.add('bad'); i.value = ''; }
 };
 $('tOk').addEventListener('click', tryT);
