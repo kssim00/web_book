@@ -4,6 +4,13 @@
    - 코딩 미션: 아래 DATA 에서 "교재 파일 이름 → 미션 제목(t) + 설명 앞부분(s)"이 같은 답을 찾아 붙인다.
      미션 순서를 바꾸거나 다른 미션을 추가해도 답이 따라간다. 제목·설명을 바꾸면 그 미션의 t, s 도 함께 고쳐야 한다(공백은 모두 뺀 글자).
    이 파일은 교재 맨 끝의 <script src="py_teacher.js"> 로 불러오고, 그 줄이 없어도 새 학습홈(교재.html)·예전 학습홈(study_home.html)이 선생님에게는 알아서 얹어 준다. */
+/* 선생님 ↔ 학생 화면 바꾸기 단추(t_toggle.js)를 함께 불러온다 — 학생 화면일 때도 단추는 필요하므로 아래 '선생님만' 검사보다 먼저 */
+(function () {
+  if (window.__tToggle || document.querySelector('script[src*="t_toggle.js"]')) return;
+  var me = document.currentScript, sc = document.createElement('script');
+  sc.src = me && me.src ? me.src.replace(/py_teacher\.js.*$/, 't_toggle.js') : 't_toggle.js';
+  (document.body || document.documentElement).appendChild(sc);
+})();
 (function () {
   if (window.__pyTeacher) return;
   var t = false; try { t = localStorage.getItem('학습홈_admin') === '1'; } catch (e) {}

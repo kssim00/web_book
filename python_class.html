@@ -680,5 +680,6 @@ navToggle.addEventListener('click', function(){ setTimeout(fitCodeCards, 300); }
   (D.code || []).forEach(function (m) { var e = q(m); if (!e) return; var d = el('div', 't-ans'); d.appendChild(el('div', 't-ans-label', m.label || '정답')); d.appendChild(el('pre', '', m.code)); if (m.after) e.insertAdjacentElement('afterend', d); else e.appendChild(d); });
 })();
 </script>
+<script src="t_toggle.js"></script>
 </body>
 </html>
