@@ -336,9 +336,11 @@ const KEY = 'studyhome_new_3d_demo';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
 let cur = 'entry';
 const courseOf = c => (c === 'entry' ? window.ENTRY_COURSE : window.SCRATCH_COURSE) || [];
-const hasPv = (c, id) => c === 'entry' ? (window.ENTRY_PREVIEWS || []).indexOf(id) >= 0 : !!(window.SCRATCH_PV || {})[id];
+/* 처음 만든 엔트리 미션 4개는 미리 해보기가 따로 만든 화면(2_미리해보기/미리해보기_0N_….html)이다 — lib/entry_missions.js 의 preview 와 같은 주소 */
+const OLD_PV = {run: '2_미리해보기/미리해보기_01_달리기시합.html', crab: '2_미리해보기/미리해보기_02_꽃게잡기.html', potion: '2_미리해보기/미리해보기_03_신비한물약.html', hat: '2_미리해보기/미리해보기_04_모자고르기.html'};
+const hasPv = (c, id) => c === 'entry' ? !!OLD_PV[id] || (window.ENTRY_PREVIEWS || []).indexOf(id) >= 0 : !!(window.SCRATCH_PV || {})[id];
 const sheet = (c, m) => c === 'entry' ? '미션.html?id=' + m[0] + '&f=2&n=' + encodeURIComponent(m[1]) : (m[5] || '스크래치미션.html?id=' + m[0] + (m[1] && m[1] !== '쉼터' && m[1] !== '선택' ? '&n=' + encodeURIComponent(m[1]) : ''));
-const pv = (c, m) => c === 'entry' ? '엔트리미리보기.html?f=' + encodeURIComponent('2_미리해보기/엔트리/' + m[0] + '.ent') + '&t=' + encodeURIComponent(m[1] + ' ' + m[2]) : '스크래치미리보기.html?id=' + m[0] + '&t=' + encodeURIComponent(m[1] + ' ' + m[2]);
+const pv = (c, m) => c === 'entry' ? OLD_PV[m[0]] || '엔트리미리보기.html?f=' + encodeURIComponent('2_미리해보기/엔트리/' + m[0] + '.ent') + '&t=' + encodeURIComponent(m[1] + ' ' + m[2]) : '스크래치미리보기.html?id=' + m[0] + '&t=' + encodeURIComponent(m[1] + ' ' + m[2]);
 /* 파이썬: 문법·터틀·오락실·우르시나 교재 바로 열기 (진도 맞추기는 없음 — 파이썬은 모든 교재가 열려 있음) */
 function paintPy() {
   const D = window.PYDATA || {}, q = $('find').value.trim(), B = D.BASE || '', out = [];
